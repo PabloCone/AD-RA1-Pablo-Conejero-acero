@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Banco - Cuenta Bancaria</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 40px; }
+        .container { max-width: 800px; margin: 0 auto; }
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .saldo { font-size: 24px; color: #2c3e50; margin: 20px 0; }
+        .form-section { background: #f8f9fa; padding: 20px; margin: 20px 0; border-radius: 5px; }
+        input, button { padding: 10px; margin: 5px; }
+        .movimientos { margin-top: 30px; }
+        .movimiento { padding: 10px; border-bottom: 1px solid #ddd; }
+        .ingreso { color: green; }
+        .retirada { color: red; }
+        .mensaje { background: #d4edda; color: #155724; padding: 10px; border-radius: 5px; }
+        .error { background: #f8d7da; color: #721c24; padding: 10px; border-radius: 5px; }
+        .logout-btn { background: #dc3545; color: white; border: none; padding: 10px 15px; border-radius: 5px; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏦 Gestión de Cuenta Bancaria</h1>
+            <!-- Botón de logout que envía al Controller -->
+            <form action="/logout" method="post">
+                <button type="submit" class="logout-btn">🚪 Cerrar Sesión</button>
+            </form>
+        </div>
+        
+        <!-- Mensajes del Controller -->
+        <div th:if="${mensaje}" class="mensaje" th:text="${mensaje}"></div>
+        <div th:if="${error}" class="error" th:text="${error}"></div>
+        
+        <!-- Información del cliente -->
+        <h2>Cliente: <span th:text="${cuenta.cliente.nombre} + ' ' + ${cuenta.cliente.apellidos}"></span></h2>
+        <h2>DNI: <span th:text="${cuenta.cliente.dni}"></span></h2>
+        
+        <!-- Saldo -->
+        <div class="saldo">
+            <strong>Saldo actual: <span th:text="${cuenta.saldo} + ' €'"></span></strong>
+        </div>
+        
+        <!-- Formularios que envían al Controller -->
+        <div class="form-section">
+            <h3>💵 Ingresar dinero</h3>
+            <form action="/ingresar" method="post">
+                <input type="number" name="cantidad" step="0.01" min="0.01" placeholder="Cantidad en €" required>
+                <input type="text" name="descripcion" placeholder="Descripción del ingreso" required>
+                <button type="submit" style="background: #28a745; color: white;">Ingresar</button>
+            </form>
+        </div>
+        
+        <div class="form-section">
+            <h3>💸 Retirar dinero</h3>
+            <form action="/retirar" method="post">
+                <input type="number" name="cantidad" step="0.01" min="0.01" placeholder="Cantidad en €" required>
+                <input type="text" name="descripcion" placeholder="Descripción de la retirada" required>
+                <button type="submit" style="background: #dc3545; color: white;">Retirar</button>
+            </form>
+        </div>
+        
+        <!-- Movimientos -->
+        <div class="movimientos">
+            <h3>📊 Historial de movimientos</h3>
+            <div th:if="${cuenta.movimientos.empty}">
+                <p>No hay movimientos registrados.</p>
+            </div>
+            <div th:each="movimiento : ${cuenta.movimientos}" class="movimiento">
+                <span th:class="${movimiento.tipo == 'INGRESO'} ? 'ingreso' : 'retirada'">
+                    <strong th:text="${movimiento.tipo}"></strong> - 
+                    <span th:text="${movimiento.cantidad} + ' €'"></span> - 
+                    <span th:text="${movimiento.descripcion}"></span> - 
+                    <small th:text="${#temporals.format(movimiento.fecha, 'dd/MM/yyyy HH:mm')}"></small>
+                </span>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
